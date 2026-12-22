@@ -1,0 +1,37 @@
+
+name: Build LTC Web Push Library
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Setup PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: curl, mbstring, openssl
+          tools: composer
+
+      - name: Create package
+        run: |
+          mkdir -p build
+          composer require minishlink/web-push:^11.0 \
+            --working-dir=build \
+            --no-interaction \
+            --prefer-dist
+
+      - name: Create ZIP
+        run: |
+          cd build
+          zip -r ../LTC-WebPush-Library.zip .
+
+      - name: Upload ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: LTC-WebPush-Library
+          path: LTC-WebPush-Library.zip
+          retention-days: 7
